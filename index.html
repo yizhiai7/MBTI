@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>识己 SelfMap - 人格全景测试</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        bg: '#0F172A', surface: '#1E293B', primary: '#A78BFA', accent: '#F472B6',
+        text: '#E2E8F0', 'text-muted': '#94A3B8', success: '#10B981', warning: '#FBBF24'
+      }
+    }
+  }
+}
+</script>
+<style>
+body { font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes twinkle { 0% { opacity: 0.3; } 100% { opacity: 1; } }
+.fade-in { animation: fadeIn 0.5s ease forwards; }
+.neu-card { background: #1E293B; border-radius: 24px; padding: 24px; box-shadow: inset 2px 2px 5px rgba(255,255,255,0.05), inset -2px -2px 5px rgba(0,0,0,0.2), 8px 8px 24px rgba(0,0,0,0.3), -4px -4px 12px rgba(167,139,250,0.05); border: 1px solid rgba(167,139,250,0.1); }
+.neu-card:active { transform: scale(0.98); }
+.gradient-text { background: linear-gradient(135deg, #A78BFA, #F472B6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.btn-primary { background: linear-gradient(135deg, #A78BFA, #F472B6); color: white; padding: 14px; border-radius: 16px; font-weight: 600; border: none; width: 100%; transition: all 0.2s; }
+.btn-primary:active { transform: scale(0.96); }
+.btn-secondary { background: transparent; border: 2px solid rgba(167,139,250,0.3); color: #E2E8F0; padding: 14px; border-radius: 16px; font-weight: 600; width: 100%; }
+.option-card { background: rgba(30,41,59,0.6); border: 1px solid rgba(167,139,250,0.15); border-radius: 16px; padding: 16px; transition: all 0.2s; }
+.option-card:active { transform: scale(0.98); }
+.option-card.selected { border-color: #A78BFA; background: rgba(167,139,250,0.15); }
+.page { display: none; }
+.page.active { display: block; }
+.stars-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; background-image: radial-gradient(2px 2px at 20px 30px, rgba(167,139,250,0.3), transparent), radial-gradient(2px 2px at 40px 70px, rgba(244,114,182,0.2), transparent), radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.2), transparent); background-size: 250px 150px; animation: twinkle 5s ease-in-out infinite alternate; }
+#share-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; display: none; align-items: center; justify-content: center; }
+</style>
+</head>
+<body class="bg-bg text-text min-h-screen">
+<div class="stars-bg"></div>
+<div class="relative z-10 max-w-md mx-auto px-4 py-4 min-h-screen flex flex-col">
+
+<!-- 首页 -->
+<div id="page-home" class="page active">
+  <div class="text-center pt-12 pb-6">
+    <h1 class="text-4xl font-black gradient-text tracking-tight">识己 SelfMap</h1>
+    <p class="text-text-muted text-sm mt-2">科学 + 玄学 · 认知 · 接纳 · 行动</p>
+  </div>
+
+  <div class="space-y-4">
+    <div class="neu-card cursor-pointer" onclick="startQuiz('basic')">
+      <div class="flex justify-between items-start">
+        <div>
+          <h3 class="text-xl font-bold">进阶级</h3>
+          <p class="text-text-muted text-xs mt-1">40题 · 8分钟 · MBTI + 八维</p>
+        </div>
+        <span class="px-2 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400">8min</span>
+      </div>
+      <button class="btn-primary mt-4 text-sm">开始探索</button>
+    </div>
+
+    <div class="neu-card cursor-pointer" onclick="startQuiz('advanced')">
+      <div class="flex justify-between items-start">
+        <div>
+          <h3 class="text-xl font-bold">高阶</h3>
+          <p class="text-text-muted text-xs mt-1">72题 · 15分钟 · +九型人格</p>
+        </div>
+        <span class="px-2 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400">15min</span>
+      </div>
+      <button class="btn-primary mt-4 text-sm">开始探索</button>
+    </div>
+
+    <div class="neu-card cursor-pointer" onclick="startQuiz('full')">
+      <div class="flex justify-between items-start">
+        <div>
+          <h3 class="text-xl font-bold">全景级</h3>
+          <p class="text-text-muted text-xs mt-1">120题 · 25分钟 · 全维度</p>
+        </div>
+        <span class="px-2 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-400">25min</span>
+      </div>
+      <button class="btn-primary mt-4 text-sm">开始探索</button>
+    </div>
+  </div>
+
+  <div class="mt-6 flex flex-col gap-3">
+    <button class="btn-secondary text-sm py-3" onclick="showHistory()">历史记录</button>
+    <button class="btn-secondary text-sm py-3" onclick="startQuiz('basic')">重新测试</button>
+  </div>
+</div>
+
+<!-- 测试页 -->
+<div id="page-quiz" class="page">
+  <div class="mb-4">
+    <div class="h-1.5 bg-primary/10 rounded-full overflow-hidden">
+      <div class="h-full bg-gradient-to-r from-primary to-accent rounded-full transition-all duration-300" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="text-center text-primary font-bold text-xs tracking-widest mt-2" id="question-counter">01 / 40</div>
+  </div>
+
+  <div class="neu-card p-5">
+    <div class="text-lg leading-relaxed text-center mb-6" id="question-text">加载中...</div>
+    <div class="space-y-3" id="options-container"></div>
+  </div>
+
+  <div class="flex gap-3 mt-4">
+    <button class="btn-secondary flex-1 text-sm py-3" onclick="prevQuestion()">上一题</button>
+    <button class="btn-primary flex-[2] text-sm py-3" onclick="nextQuestion()">下一题</button>
+  </div>
+</div>
+
+<!-- 结果页 -->
+<div id="page-result" class="page">
+  <div class="text-center pt-6">
+    <div class="text-text-muted text-xs mb-1">你的人格类型</div>
+    <div class="text-5xl font-black gradient-text" id="result-mbti">INTJ-T</div>
+    <div class="text-text-muted text-xs mt-1" id="result-subtypes"></div>
+  </div>
+
+  <div class="neu-card p-5 mt-4">
+    <div class="flex justify-center"><canvas id="radarCanvas" width="320" height="320" class="max-w-full"></canvas></div>
+    <div class="grid grid-cols-2 gap-2 mt-4" id="cognitive-dims"></div>
+  </div>
+
+  <div id="extra-results"></div>
+
+  <div class="bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/20 rounded-3xl p-5 mt-4 text-center">
+    <div class="text-xl font-bold text-primary mb-2" id="synthesis-word">冰原上的火焰</div>
+    <div class="text-text-muted text-sm leading-relaxed" id="synthesis-desc"></div>
+  </div>
+
+  <div class="neu-card p-5 mt-4">
+    <h3 class="text-primary font-bold text-sm mb-3">本周微行动</h3>
+    <div class="space-y-2" id="advice-list"></div>
+  </div>
+
+  <div class="mt-4 mb-24 space-y-3">
+    <button class="btn-primary text-sm py-3" onclick="generateShareImage()">生成分享长图</button>
+    <button class="btn-primary text-sm py-3" onclick="showHoroscope()">查看本周运势</button>
+    <button class="btn-secondary text-sm py-3" onclick="showHistory()">历史记录</button>
+    <button class="btn-secondary text-sm py-3" onclick="restart()">重新测试</button>
+  </div>
+</div>
+
+<!-- 历史页 -->
+<div id="page-history" class="page">
+  <div class="flex items-center gap-3 mb-6 pt-6">
+    <button class="p-2 rounded-lg hover:bg-primary/10" onclick="showPage('page-home')">←</button>
+    <h1 class="text-xl font-bold">历史记录</h1>
+  </div>
+  <div id="history-list" class="space-y-3"></div>
+</div>
+
+<!-- 运势页 -->
+<div id="page-horoscope" class="page">
+  <div class="flex items-center gap-3 mb-6 pt-6">
+    <button class="p-2 rounded-lg hover:bg-primary/10" onclick="showPage('page-result')">←</button>
+    <h1 class="text-xl font-bold text-primary">本周运势</h1>
+  </div>
+  <div id="horoscope-content"></div>
+</div>
+
+<!-- 分享图弹层 -->
+<div id="share-overlay">
+  <div class="bg-bg rounded-2xl p-4 max-w-sm mx-auto">
+    <div class="text-center text-white mb-3">长按保存图片</div>
+    <div id="share-image-container"></div>
+    <button class="btn-primary mt-4 text-sm" onclick="document.getElementById('share-overlay').style.display='none'">关闭</button>
+  </div>
+</div>
+
+</div>
+
+<script src="questions.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
